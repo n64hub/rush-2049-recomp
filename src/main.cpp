@@ -798,7 +798,7 @@ int main(int argc, char** argv) {
         }
         if (strcmp(argv[i], "--dump-dl") == 0 && i + 2 < argc) {
             const char* path = argv[++i];
-            rush2049::start_dl_dump(path, atof(argv[++i]));
+            rush2049::start_dl_dump(path, argv[++i]);
         }
         if (strcmp(argv[i], "--dump-audio") == 0 && i + 1 < argc) {
             rush2049::start_audio_dump(argv[++i]);

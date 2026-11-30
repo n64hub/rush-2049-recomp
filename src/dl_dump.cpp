@@ -1,11 +1,14 @@
 // --dump-dl <file> <seconds>: write one F3DEX2 display list to a text file, the first graphics task the game starts
-// after <seconds>. For finding how the game draws things (HUD, menus) when deciding where to hook, and in what order
-// (every vertex of a VTX and each triangle's indices are written, so its triangles can be projected by hand).
+// after <seconds>; with <from>-<to>, every graphics task in that window, to <file>.0, <file>.1, ..., each starting with
+// the race clock (0x801543CC), to match it to a frame dump or a driving log. For finding how the game draws things
+// (HUD, menus) when deciding where to hook, and in what order (every vertex of a VTX and each triangle's indices are
+// written, so its triangles can be projected by hand).
 
 #include <atomic>
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 #include <string>
 #include <vector>
 
@@ -17,6 +20,8 @@ namespace {
 
 std::string dump_path;
 double dump_after_s = 0;
+double dump_until_s = -1;  // a window's end; -1: one list
+int dumps_done = 0;
 std::atomic<bool> dump_armed{ false };
 std::chrono::steady_clock::time_point start_time;
 
@@ -135,9 +140,13 @@ struct Walker {
 
 } // namespace
 
-void rush2049::start_dl_dump(const char* path, double after_seconds) {
+void rush2049::start_dl_dump(const char* path, const char* seconds) {
     dump_path = path;
-    dump_after_s = after_seconds;
+    char* end;
+    dump_after_s = strtod(seconds, &end);
+    if (*end == '-') {
+        dump_until_s = strtod(end + 1, nullptr);
+    }
     start_time = std::chrono::steady_clock::now();
     dump_armed = true;
 }
@@ -197,15 +206,27 @@ extern "C" void rush2049_dump_task(uint8_t* rdram, uint32_t task_addr) {
     if (since.count() < dump_after_s || MEM_W(0x00, task) != 1) {  // M_GFXTASK
         return;
     }
-    dump_armed = false;
-    FILE* f = fopen(dump_path.c_str(), "w");
+    std::string path = dump_path;
+    if (dump_until_s < 0) {
+        dump_armed = false;
+    } else if (since.count() > dump_until_s) {
+        dump_armed = false;
+        return;
+    } else {
+        path += "." + std::to_string(dumps_done++);
+    }
+    FILE* f = fopen(path.c_str(), "w");
     if (f == nullptr) {
         return;
     }
     uint32_t data_ptr = (uint32_t)MEM_W(0x30, task);
-    fprintf(f, "gfx task %08X data_ptr %08X at %.2f s\n", task_addr, data_ptr, since.count());
+    uint32_t clock_bits = (uint32_t)MEM_W(0, (gpr)(int32_t)0x801543CC);
+    float race_clock;
+    memcpy(&race_clock, &clock_bits, sizeof(race_clock));
+    fprintf(f, "gfx task %08X data_ptr %08X at %.2f s, race clock %.3f\n", task_addr, data_ptr, since.count(),
+            race_clock);
     Walker w{ rdram, f };
     w.walk(data_ptr | 0x80000000, 0);  // in the recomp heap (src/frame_list.cpp)
     fclose(f);
-    fprintf(stderr, "[dl] wrote %s (%d lines)\n", dump_path.c_str(), w.lines);
+    fprintf(stderr, "[dl] wrote %s (%d lines)\n", path.c_str(), w.lines);
 }
