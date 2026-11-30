@@ -167,6 +167,12 @@ void write_word(uint8_t* rdram, uint32_t addr, uint32_t value) {
     MEM_W(0, (gpr)(int32_t)addr) = (int32_t)value;
 }
 
+// A command's address is direct (not segmented) when its top bit is set: the game's own memory (0x80000000-0x80800000)
+// or the recomp heap above it, where src/frame_list.cpp puts each frame's node matrices, the coins' among them.
+bool direct_address(uint32_t addr) {
+    return (addr & 0x80000000) != 0;
+}
+
 bool hud_moves() {
     return ultramodern::renderer::get_graphics_config().hr_option != ultramodern::renderer::HUDRatioMode::Original;
 }
@@ -981,7 +987,7 @@ extern "C" void rush2049_enable_extended_gbi(uint8_t* rdram, uint32_t task_addr)
         if ((w0 >> 24) == 0xDE && scan.hud_scissor != 0 && scan.hud_call_count < 16) {
             scan.hud_calls[scan.hud_call_count++] = w1 | 0x80000000;
         }
-        if (w0 == 0xDC080008 && (w1 >> 24) == 0x80) {  // gSPViewport with a direct address
+        if (w0 == 0xDC080008 && direct_address(w1)) {  // gSPViewport with a direct address
             int16_t half_width = (int16_t)(read_word(rdram, w1) >> 16) / 4;
             if (half_width < screen_width / 2) {
                 scan.split_screen = true;
@@ -998,7 +1004,7 @@ extern "C" void rush2049_enable_extended_gbi(uint8_t* rdram, uint32_t task_addr)
             }
             scan.last_fill = p;
         }
-        if ((w0 & 0xFFFFFF00) == 0xDA380000 && (w1 >> 24) == 0x80) {  // gSPMatrix with a direct address
+        if ((w0 & 0xFFFFFF00) == 0xDA380000 && direct_address(w1)) {  // gSPMatrix with a direct address
             uint32_t params = (w0 & 0xFF) ^ 1;  // G_MTX_PUSH is inverted in F3DEX2
             if (params & 4) {  // G_MTX_PROJECTION
                 proj = (params & 2) ? read_matrix(rdram, w1) : multiply(read_matrix(rdram, w1), proj);
