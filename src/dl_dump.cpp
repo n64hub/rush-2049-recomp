@@ -1,5 +1,6 @@
 // --dump-dl <file> <seconds>: write one F3DEX2 display list to a text file, the first graphics task the game starts
-// after <seconds>. For finding how the game draws things (HUD, menus) when deciding where to hook.
+// after <seconds>. For finding how the game draws things (HUD, menus) when deciding where to hook, and in what order
+// (every vertex of a VTX and each triangle's indices are written, so its triangles can be projected by hand).
 
 #include <atomic>
 #include <chrono>
@@ -61,8 +62,8 @@ struct Walker {
             case 0x01: {  // G_VTX
                 uint32_t count = (w0 >> 12) & 0xFF;
                 uint32_t vp = phys(w1);
-                fprintf(f, "  VTX n=%u ->", count);
-                for (uint32_t i = 0; i < count && i < 4; i++) {
+                fprintf(f, "  VTX n=%u at %u ->", count, ((w0 >> 1) & 0x7F) - count);
+                for (uint32_t i = 0; i < count; i++) {
                     fprintf(f, " (%d,%d,%d)", rd16(vp + i * 16), rd16(vp + i * 16 + 2), rd16(vp + i * 16 + 4));
                 }
                 fprintf(f, "\n");
@@ -117,8 +118,13 @@ struct Walker {
             case 0xFD:
                 fprintf(f, "  SETTIMG %08X\n", w1);
                 break;
-            case 0x05: fprintf(f, "  TRI1\n"); break;
-            case 0x06: fprintf(f, "  TRI2\n"); break;
+            case 0x05:
+                fprintf(f, "  TRI1 %u %u %u\n", ((w0 >> 16) & 0xFF) / 2, ((w0 >> 8) & 0xFF) / 2, (w0 & 0xFF) / 2);
+                break;
+            case 0x06:
+                fprintf(f, "  TRI2 %u %u %u, %u %u %u\n", ((w0 >> 16) & 0xFF) / 2, ((w0 >> 8) & 0xFF) / 2,
+                        (w0 & 0xFF) / 2, ((w1 >> 16) & 0xFF) / 2, ((w1 >> 8) & 0xFF) / 2, (w1 & 0xFF) / 2);
+                break;
             case 0x07: fprintf(f, "  QUAD\n"); break;
             case 0xD8: fprintf(f, "  POPMTX\n"); break;
             default: fprintf(f, "\n"); break;
