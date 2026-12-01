@@ -43,7 +43,8 @@ the process you started, from a DPI-aware process (`SetProcessDPIAware()` first,
 --window <w>x<h>             window size (default 1600x1200; Auto resolution follows it)
 --musyx hle|native|lle|compare   audio path; native is the HLE without the 44.1 kHz mix
 --dump-audio <wav>           the game's mix before resampling (float); --dump-output <wav>: what the device gets
---dump-dl <file> <seconds>   one frame's display list as text
+--dump-dl <file> <seconds>   one frame's display list as text, every vertex and triangle; <from>-<to>: each
+                             frame's in that window, to <file>.0, .1, ..., each with the race clock
 --dump-ram <prefix> <t1,..>  all of RDRAM at those times; diff two to find a setting's byte
 --watch <addr>               stacks on the first 6 changes of one RDRAM byte; --hwwatch <addr>: reads too
 --profile <after> <secs>     sample every thread each ms, print top functions (Windows)
