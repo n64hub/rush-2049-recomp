@@ -10,6 +10,8 @@ same work and without being asked, so a fix never reaches only one of them.
   `patches/`, `assets/`, `CMakeLists.txt`, `runtime-patches/`, a submodule or `lib/N64Recomp-browser` pin that changes
   the page's code, the prebuilt shader list. Not docs, tests, CI or a tool the build doesn't run.
 - Code only the web build compiles needs no release, and code only the desktop build compiles republishes no page.
+- A change only a developer flag reaches (`docs/building.md`) cuts no release and republishes no page: no player runs
+  it, so it rides the next release and page publish.
 
 ## A desktop release
 
