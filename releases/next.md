@@ -1,0 +1,1 @@
+**Changed:** Scenery Culling's Reduced brings far scenery in sooner, at half the size it did, so what still appears at once on the way (on Track 2 driven the wrong way, past the multi-storey car park) is smaller and further off.

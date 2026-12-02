@@ -111,7 +111,7 @@
 // tall from the road but 17 wide, and came in at once as the car drove into the next stretch (GitHub #267). Its height
 // barely changes with distance (3 degrees 2500 units out), so `span` would have to drop under that to bring it in
 // sooner, for every object on the track. So Reduced also lets through every object whose box looks bigger than `area`
-// (20 square degrees) from the camera: its height as above times its width, the longer of its x and z extents at the
+// (10 square degrees) from the camera: its height as above times its width, the longer of its x and z extents at the
 // same distance. What crosses that comes in at once all the same, so the limit sets how small it is by then. At 40
 // square degrees it was still plain on the skyline (GitHub #267): with the camera pinned to an attract race's own path
 // and moved on 11 units at a time, a wooded hill 5000 units out came in whole behind the town on Track 2 driven the
@@ -120,6 +120,13 @@
 // half the size. In Track 2's attract race Reduced then lets through 24.4 objects in view a frame (40: 20.7, Off 29.6).
 // At 1600x1200 on an RTX 2070 that is about 10% more of RT64's draw calls than 40 there (773 against 705 a frame) and
 // 8% in the attract race (680 against 630), at the same GPU time and frame rate.
+// Driven the wrong way, Track 2's straight past the multi-storey car park has boxes 2300 to 3000 units out, 2 to 4
+// degrees tall and 9 to 14 wide, that cross the limit as the car comes down it and come in at once: at 40 square degrees
+// the woods that fill the sky under the car park did (GitHub #267), at 20 one 2.4 by 8.6 degrees still does, and at 10
+// what crosses it is half that size again. On a lap of Track 2 driven both ways, the camera 60 units behind the car and
+// 40 above it, Reduced lets through 21.5 objects in view a frame (20: 17.6, Off 24.4), and 20 objects come in on the
+// way instead of 47. Driving up and down that straight at 1920x1080 on an RTX 2070 it is 5% more of RT64's draw calls
+// (1002 against 951 a frame), at the same GPU time and frame rate.
 //
 // Besides these limits and that table, func_8009DD88 skips a node only by its per-camera hidden bit (0x100 << camera
 // in its flags, func_8009DD18: hidden unless a child is visible) and its disable bit. The game sets and clears them
@@ -159,7 +166,7 @@ std::atomic<float> scenery_reach{ -1.0f };
 constexpr float tall = 600.0f;
 constexpr float rise = 0.15f;
 constexpr float span = 5.0f * 3.14159265f / 180.0f;
-constexpr float area = 20.0f * (3.14159265f / 180.0f) * (3.14159265f / 180.0f);
+constexpr float area = 10.0f * (3.14159265f / 180.0f) * (3.14159265f / 180.0f);
 float camera_x = 0.0f, camera_y = 0.0f, camera_z = 0.0f;
 uint32_t reduced_mask[4];
 bool reduced_valid = false;

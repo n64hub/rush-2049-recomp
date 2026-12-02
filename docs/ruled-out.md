@@ -36,7 +36,7 @@ What has been tried or measured and dropped, with why.
   up to 18 degrees tall as seen still pop in on Track 3. Nor does weighting by width instead help: letting through what
   looks bigger than 120 square degrees (height times width, the width capped at 45) in place of the height rule costs
   nearly as much and still lets buildings up to 12 degrees tall pop in. Reduced lets through what looks taller than 5
-  degrees from the camera, and besides that what looks bigger than 20 square degrees (`src/draw_distance.cpp`).
+  degrees from the camera, and besides that what looks bigger than 10 square degrees (`src/draw_distance.cpp`).
 - Caching texture hashes while TMEM is untouched: only 8% of hashes repeat without a TMEM change.
 - Making 4-player races cheaper with settings: on Track 3 at night with 4 players (about 7,000 draws a frame), the
   window's size, MSAA, Draw Distance, Level of Detail and Scenery Culling at Original, See-Through Order and a release
