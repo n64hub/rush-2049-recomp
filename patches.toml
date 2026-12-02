@@ -8,6 +8,8 @@ use_absolute_symbols = true
 # Game functions a patch calls are resolved by name from the game's symbol file.
 func_reference_syms_file = "syms/rush2049.us.syms.toml"
 data_reference_syms_files = [ "syms/rush2049.us.datasyms.toml" ]
+# The game's config: a patch over a function one of its [[patches.hook]] entries hooks fails this run, naming it.
+hook_configs = [ "us.toml" ]
 # Written by N64Recomp rather than objcopy so it can patch MIPS32 relocs.
 output_binary_path = "patches/patches.bin"
 # clang emits many unpaired LO16 relocs.
