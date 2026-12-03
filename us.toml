@@ -593,3 +593,15 @@ text = "    rush2049_race_computer_cars(rdram, ctx->r13);"
 func = "func_80109468"
 before_vram = 0x80109510
 text = "    ctx->r5 = rush2049_split_map_name(ctx->r5);"
+
+# DEV ONLY (local, never committed): the attract race's track and direction from DEV_TRACK / DEV_BACK.
+[[patches.hook]]
+func = "func_800BB9B0"
+before_vram = 0x800BB9B0
+text = "    rush2049_dev_load_track(rdram);"
+
+# DEV ONLY (local, never committed): camera 0 recorded and replayed (DEV_REC).
+[[patches.hook]]
+func = "func_8009F058"
+before_vram = 0x8009F058
+text = "    rush2049_dev_camera(rdram, ctx->r4, ctx->r7);"
