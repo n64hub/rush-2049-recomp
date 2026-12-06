@@ -6,8 +6,9 @@
 // Recompiled functions are named after their N64 address (func_800A11E4, ovl1_func_8038A634, ...), or by
 // syms/names.toml for the few we have worked out (draw_tex_rect, ...), so a trace
 // of host frames points straight at the game code that crashed. The symbols are in the .pdb beside the exe, which a
-// build from source has; the release zip leaves it out (tools/release.sh says why and where it is kept), so a
-// player's trace prints each frame as the module and the offset into it, which that release's .pdb names later.
+// build from source has; the release zip leaves it out (it is published beside the zip, tools/release.sh), so a
+// player's trace prints each frame as the module and the offset into it, which that release's .pdb names: put it
+// beside the exe and the trace names the functions itself.
 
 #include "crash_handler.h"
 #include "debug_probe.h"

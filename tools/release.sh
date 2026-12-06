@@ -22,12 +22,13 @@
 # and not a dev build's.
 #
 # Windows: Release's own flags plus debug info, which doesn't change the code, in build/release-windows, so the dev
-# build in build keeps its RelWithDebInfo configuration. The .pdb goes to out/ beside the zip and is never published:
-# it holds the folders of every object and library it was linked from, and with them the builder's account, which no
-# compiler flag reaches. Without it a crash's trace in the player's rush2049.log gives each frame as the module and an
-# offset into it (src/crash_handler.cpp), which this release's .pdb names: put it beside that release's exe as
-# Rush2049Recompiled.pdb and look the offsets up. The flags are written -X, not /X, which Git Bash would turn into a
-# path. The DLLs sit beside the exe as the build leaves them (SDL2, dxcompiler, dxil).
+# build in build keeps its RelWithDebInfo configuration. The .pdb goes to out/ beside the zip, and publish puts it in
+# the release beside it, not in the zip, built with no folder of the machine that built it in it (CMakeLists.txt says
+# how; a build on the build host has the rest rewritten when it is fetched). Without it a crash's trace in the player's
+# rush2049.log gives each frame as the module and an offset into it (src/crash_handler.cpp), which this release's .pdb
+# names: put it beside that release's exe as Rush2049Recompiled.pdb, and the trace names the functions itself. The
+# flags are written -X, not /X, which Git Bash would turn into a path. The DLLs sit beside the exe as the build leaves
+# them (SDL2, dxcompiler, dxil).
 # Linux: in the image tools/docker/Dockerfile.linux, Ubuntu 22.04, so the binary needs glibc 2.35 or newer. It carries
 # the libSDL2 it was built with and libatomic (not on every system) beside the binary (RUNPATH $ORIGIN), as the Windows
 # zip carries SDL2.dll, and is a .tar.gz so the binary stays executable. GTK 3, FreeType and a Vulkan driver are the
@@ -101,10 +102,11 @@ windows)
             { grep -E " error|FAILED|undefined" "$build/build.log" | head -20; exit 1; }
     fi
     stage="out/$name-windows-x64"
-    rm -rf "$stage" "$stage.zip"
+    rm -rf "$stage" "$stage.zip" "$stage.pdb" "$stage.pdb.commit"
     mkdir -p "$stage"
     cp "$build"/{Rush2049Recompiled.exe,SDL2.dll,dxil.dll,dxcompiler.dll} recompcontrollerdb.txt recomplauncher.json COPYING "$stage"/
     cp "$build/Rush2049Recompiled.pdb" "$stage.pdb"
+    echo "$commit" > "$stage.pdb.commit"
     cp -r assets "$stage"/
     # CMake's own zip, so packing needs nothing the build doesn't.
     (cd out && cmake -E tar cf "$name-windows-x64.zip" --format=zip "$name-windows-x64")
@@ -184,7 +186,13 @@ publish)
         [ "$(cat "$f.booted" 2> /dev/null)" = "$(sha256sum "$f" | cut -d' ' -f1)" ] ||
             { echo "$f hasn't booted as it is now: run tools/release.sh boot on its OS first" >&2; exit 1; }
     done
-    gh release create "$tag" "${files[@]}" --target "$commit" --title "Rush 2049 Recompiled $tag" --notes-file "$notes"
+    pdb="out/$name-windows-x64.pdb"
+    [ "$(cat "$pdb.commit" 2> /dev/null)" = "$commit" ] || { echo "no $pdb from $commit: run tools/release.sh windows" >&2; exit 1; }
+    # It names no folder of a machine (CMakeLists.txt maps them away), which would name its account: not this checkout's.
+    for d in "$PWD" "$(pwd -W 2> /dev/null || true)" /home/; do
+        [ -z "$d" ] || ! grep -a -q -F "$d" "$pdb" || { echo "$pdb names a folder of the machine that built it ($d)" >&2; exit 1; }
+    done
+    gh release create "$tag" "${files[@]}" "$pdb" --target "$commit" --title "Rush 2049 Recompiled $tag" --notes-file "$notes"
     ;;
 *)
     echo "usage: tools/release.sh windows|linux|boot <os>|publish" >&2

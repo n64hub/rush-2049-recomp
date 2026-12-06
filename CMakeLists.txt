@@ -85,16 +85,25 @@ else()
     # built it. Through the ccache launcher above they already are (CCACHE_BASEDIR has ccache hand the compiler
     # relative paths), and a map naming this checkout would cost every hit from another. clang-cl takes the map only
     # through -Xclang (ccache won't cache a compile with /clang: in it), and as flags, not add_compile_options, so the
-    # -Xclang isn't merged away with another target's.
+    # -Xclang isn't merged away with another target's. The same goes for the debug info, since a Windows release
+    # publishes its .pdb beside the zip (tools/release.sh): its source paths are the checkout's own, and no object keeps
+    # its compile line (every include folder). What is left, the folder each object was compiled in, the release's
+    # build rewrites in the .pdb.
     if (NOT CMAKE_C_COMPILER_LAUNCHER MATCHES "CCACHE_BASEDIR")
         foreach (lang C CXX)
             if (CMAKE_${lang}_COMPILER_ID STREQUAL "Clang" AND CMAKE_${lang}_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC")
                 set(CMAKE_${lang}_FLAGS "${CMAKE_${lang}_FLAGS} -Xclang \"-fmacro-prefix-map=${CMAKE_SOURCE_DIR}/=\"")
+                set(CMAKE_${lang}_FLAGS "${CMAKE_${lang}_FLAGS} -Xclang \"-fdebug-prefix-map=${CMAKE_SOURCE_DIR}/=\"")
             elseif (NOT MSVC)
                 set(CMAKE_${lang}_FLAGS "${CMAKE_${lang}_FLAGS} \"-ffile-prefix-map=${CMAKE_SOURCE_DIR}/=\"")
             endif()
         endforeach()
     endif()
+    foreach (lang C CXX)
+        if (CMAKE_${lang}_COMPILER_ID STREQUAL "Clang" AND CMAKE_${lang}_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC")
+            set(CMAKE_${lang}_FLAGS "${CMAKE_${lang}_FLAGS} -gno-codeview-command-line")
+        endif()
+    endforeach()
 endif()
 
 set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
@@ -278,8 +287,9 @@ target_compile_options(Rush2049Recompiled PRIVATE -fno-strict-aliasing -fms-exte
 if (MSVC)
     # Identical code folding would merge recompiled functions, which breaks function lookup by address. The exe names
     # its .pdb by file name only, not by the path it was built at (which names the account that built it): the crash
-    # handler looks for it beside the exe (src/crash_handler.cpp).
-    target_link_options(Rush2049Recompiled PRIVATE /OPT:NOICF /PDBALTPATH:%_PDB%)
+    # handler looks for it beside the exe (src/crash_handler.cpp). Objects the link names by a relative path stay
+    # relative in the .pdb.
+    target_link_options(Rush2049Recompiled PRIVATE /OPT:NOICF /PDBALTPATH:%_PDB% /PDBSOURCEPATH:.)
 endif()
 
 if (WIN32)
