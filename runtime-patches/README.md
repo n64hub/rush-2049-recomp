@@ -8,6 +8,9 @@ saying it is there already, and it goes, with its line, when the pin moves onto 
 ```
 N64ModernRuntime-0001  one AI event per buffer played
 N64ModernRuntime-0002  set_vi_rate for frame rates above 60; high-resolution VI timer on Windows
+N64ModernRuntime-0003  a setting the file leaves out or holds as another type (a launcher's or a hand-edited
+                       graphics.json) takes its default where the option has its own parser, which threw on it and ended
+                       the program at startup (Downsampling Quality)
 RecompFrontend-0001    built-in texture packs (the hi-res font and title)
 RecompFrontend-0002    the Rewind input
 RecompFrontend-0003    multiplayer mode: a controller joins as the next player on its first button press, the keyboard

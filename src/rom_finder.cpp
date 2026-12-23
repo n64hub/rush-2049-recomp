@@ -37,9 +37,14 @@ constexpr std::uintmax_t min_rom_size = 1 << 20;
 constexpr std::uintmax_t max_rom_size = 64 << 20;
 constexpr std::uintmax_t max_archive_size = 256 << 20;
 
+// Not path::string(): on Windows it throws for a character the system's code page doesn't have, and the folders hold
+// whatever the player keeps there (a Japanese one in Downloads ended the program). '?' is in no extension looked for.
 std::string lower_extension(const fs::path& path) {
-    std::string ext = path.extension().string();
-    std::transform(ext.begin(), ext.end(), ext.begin(), [](unsigned char c) { return (char)std::tolower(c); });
+    const fs::path extension = path.extension();
+    std::string ext;
+    for (fs::path::value_type c : extension.native()) {
+        ext += c > 0 && c < 0x80 ? (char)std::tolower((int)c) : '?';
+    }
     return ext;
 }
 
