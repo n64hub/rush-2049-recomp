@@ -9,7 +9,6 @@
 
 #include "rom_finder.h"
 
-#include <algorithm>
 #include <array>
 #include <cctype>
 #include <cstdio>
