@@ -1,8 +1,18 @@
 diff --git a/librecomp/src/config.cpp b/librecomp/src/config.cpp
-index b766517..2cad19b 100644
+index 04894fb..bfe61c2 100644
 --- a/librecomp/src/config.cpp
 +++ b/librecomp/src/config.cpp
-@@ -480,7 +480,13 @@ ConfigValueVariant Config::parse_config_option_json_value(const nlohmann::json&
+@@ -15,7 +15,8 @@ static bool read_json(std::ifstream input_file, nlohmann::json& json_out) {
+     catch (nlohmann::json::parse_error&) {
+         return false;
+     }
+-    return true;
++    // Settings are looked up by name, which throws on a list or a bare value.
++    return json_out.is_object();
+ }
+ 
+ static bool read_json_with_backups(const std::filesystem::path& path, nlohmann::json& json_out) {
+@@ -480,7 +481,13 @@ ConfigValueVariant Config::parse_config_option_json_value(const nlohmann::json&
      }
  #endif
      if (json_parse_option_map.contains(option.id)) {
