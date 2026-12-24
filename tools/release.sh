@@ -46,18 +46,15 @@
 # release (or there is none yet): a change to the web support can break a Windows build alone (a name Windows' headers
 # define), which the Linux boot doesn't see. Otherwise the zip's boot is optional, but a .booted beside the zip must
 # match it.
-# On lavapipe Ubuntu 24.04 and Arch boot it, find the ROM and draw the title and the first attract race, and then
-# lavapipe (Mesa 25, 26.2) crashes on one of its own llvmpipe threads as the second race begins, about 50 s in. That is
-# lavapipe's: it is the first draw with one of RT64's specialized pixel shaders (two LOD tiles, S mirrored), whose
-# SPIR-V passes spirv-val with every texture index NonUniform, and whose code compiled by lavapipe holds the texture
-# set's address in some lanes and zero in others; the validation layers report nothing, and with the ubershader alone it
-# plays on. Debian 12's lavapipe (Mesa 22.3) has no descriptor indexing, so RT64 binds textures per draw there
-# (rt64-0007, perDrawTextures) with the shaders built for it (rt64 7734fe4). With the 8192-texture array's shaders in
-# that layout, lavapipe's lowering set a bit for each of the 8192 in a 128-bit set (textures_used) and overwrote the
-# shader, crashing at boot. It boots, but slowly: black for about 60 s, then the attract race's first frame held for
-# another 60 to 80 s while lavapipe's queue thread JIT-compiles shader variants with its LLVM 15 (the game waits on the
-# RDP meanwhile; nothing is stuck), then the attract races at a few frames a second, so give it 4 minutes, and it plays
-# the attract loop on until stopped. No Linux GPU has run it.
+# On lavapipe (Vulkan on the CPU, Mesa 25.2.8 in Ubuntu 24.04) it boots, finds the ROM, draws its first pictures and
+# then holds one of them, for minutes on a busy computer, with nothing stuck. The driver's queue thread compiles each
+# pixel shader at its first draw while the game waits on the RDP, and RT64's ubershader is about 197,000 LLVM
+# instructions there: on a busy 12-thread PC its variants took 72 and 89 s, the third not done in time, and the picture
+# held from 51 s past 237 s. With GALLIVM_PERF=nopt (no LLVM optimisation) it moved on at 114 s and kept moving, which
+# is how to tell the compiler from a real stall. RT64 is told this driver has no descriptor indexing (plume a8e74eb), so
+# it binds textures per draw (rt64-0007, perDrawTextures); with the texture array, builds up to v0.1.65 crashed on
+# lavapipe in the attract races. A GPU's driver doesn't compile this way: v0.1.78 passes the soak in docs/building.md,
+# which fails on a picture held 10 s, on an NVIDIA GPU.
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 cd "$ROOT"
