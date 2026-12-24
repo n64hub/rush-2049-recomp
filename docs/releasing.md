@@ -31,8 +31,8 @@ written into the last release's shape). Once it merges, from a clean checkout of
 with the script `BOOT_RELEASE` names (look at the captures in `out/boot-windows` and `out/boot-linux`), and `publish`
 makes GitHub release `v<version>` with both and that file as its notes, refusing archives from another commit or that
 haven't booted, without the notes, with `releases/next.md` still there or at a commit not on `origin/main`. Its header
-says what each holds and how the Linux build boots: under Mesa's software Vulkan, which crashes on its own as the
-second attract race begins; no Linux GPU has run it.
+says what each holds and how the Linux build boots: under Mesa's software Vulkan, which can hold one picture
+for minutes while it compiles RT64's shaders.
 
 The notes are for someone downloading it: what changed in the desktop game since the last release, in the README's
 words, never the list of merged PRs (most are web support and other games' pages); `releases/v0.1.0.md` is the shape.
