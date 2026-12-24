@@ -1,0 +1,29 @@
+diff --git a/librecomp/src/config.cpp b/librecomp/src/config.cpp
+index 04894fb..bfe61c2 100644
+--- a/librecomp/src/config.cpp
++++ b/librecomp/src/config.cpp
+@@ -15,7 +15,8 @@ static bool read_json(std::ifstream input_file, nlohmann::json& json_out) {
+     catch (nlohmann::json::parse_error&) {
+         return false;
+     }
+-    return true;
++    // Settings are looked up by name, which throws on a list or a bare value.
++    return json_out.is_object();
+ }
+ 
+ static bool read_json_with_backups(const std::filesystem::path& path, nlohmann::json& json_out) {
+@@ -480,7 +481,13 @@ ConfigValueVariant Config::parse_config_option_json_value(const nlohmann::json&
+     }
+ #endif
+     if (json_parse_option_map.contains(option.id)) {
+-        return json_parse_option_map[option.id](json_value);
++        // An option's own parser throws on a value of another type, and on the null of one the file leaves out. The
++        // file may be a launcher's or edited by hand, and nothing catches it during startup.
++        try {
++            return json_parse_option_map[option.id](json_value);
++        } catch (const nlohmann::json::exception&) {
++            return get_option_default_value(option.id);
++        }
+     }
+ 
+     bool is_null = json_value.is_null();

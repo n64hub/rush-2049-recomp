@@ -315,9 +315,13 @@ if (WIN32)
             $<TARGET_FILE_DIR:Rush2049Recompiled>)
 
     target_link_libraries(Rush2049Recompiled PRIVATE SDL2 Winmm.lib)
-    # The executable's icon, which SDL also gives the window (icon/, made by tools/launcher_art.py).
+    # The executable's icon, which SDL also gives the window (icon/, made by tools/launcher_art.py), and its manifest,
+    # which makes UTF-8 the code page. The manifest replaces the linker's: llvm-mt can't merge the two as CMake asks.
     enable_language(RC)
     target_sources(Rush2049Recompiled PRIVATE ${CMAKE_SOURCE_DIR}/icon/rush2049.rc)
+    set_source_files_properties(${CMAKE_SOURCE_DIR}/icon/rush2049.rc PROPERTIES
+        OBJECT_DEPENDS ${CMAKE_SOURCE_DIR}/icon/rush2049.manifest)
+    target_link_options(Rush2049Recompiled PRIVATE /MANIFEST:NO)
     # A window program, so no console window opens behind the game; main() stays the entry point. The log still
     # reaches a redirect (iterate.sh's run.log), and --show-console opens a console for it (main.cpp).
     target_link_options(Rush2049Recompiled PRIVATE /SUBSYSTEM:WINDOWS /ENTRY:mainCRTStartup)

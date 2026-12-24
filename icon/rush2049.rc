@@ -1,3 +1,5 @@
 // The executable's icon (tools/launcher_art.py makes it). Explorer and the taskbar show the first icon resource, and
 // SDL gives it to the game's window too.
 1 ICON "rush2049.ico"
+// The manifest (type 24, RT_MANIFEST): UTF-8 as the process's code page.
+1 24 "rush2049.manifest"
